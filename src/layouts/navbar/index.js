@@ -16,6 +16,11 @@ import RebootDialog from "./RebootDialog";
 import LogoutDialog from "./LogoutDialog";
 import ShutDonwDialog from "./ShutDonwDialog";
 
+const DEFAULT_HEADER = {
+  word1: "INDIAN AIRFORCE",
+  word2: "ONLINE RESISTANCE MONITORING SYSTEM",
+};
+
 export default function Navbar() {
   const { user } = useContext(AuthContext);
 
@@ -27,11 +32,31 @@ export default function Navbar() {
   const audioRef = useRef(null);
 
   const loadSavedData = () => {
-    const savedData = localStorage.getItem("inputValues");
-    return savedData ? JSON.parse(savedData) : { word1: "INDIAN AIRFORCE" };
+    try {
+      const savedData = localStorage.getItem("inputValues");
+      if (!savedData) return DEFAULT_HEADER;
+      const parsed = JSON.parse(savedData);
+      return {
+        word1: parsed.word1 || DEFAULT_HEADER.word1,
+        word2: parsed.word2 ?? DEFAULT_HEADER.word2,
+      };
+    } catch (error) {
+      console.error("Failed to parse inputValues:", error);
+      return DEFAULT_HEADER;
+    }
   };
 
-  const [inputValues] = useState(loadSavedData());
+  const [inputValues, setInputValues] = useState(loadSavedData);
+
+  // Sync Title & Subtitle live when updated in Project Settings
+  useEffect(() => {
+    const handleStorageUpdate = () => {
+      setInputValues(loadSavedData());
+    };
+
+    window.addEventListener("storage", handleStorageUpdate);
+    return () => window.removeEventListener("storage", handleStorageUpdate);
+  }, []);
 
   // Initialize Audio instance once
   useEffect(() => {
@@ -150,13 +175,13 @@ export default function Navbar() {
             <img src={LeftLogo} alt="logo" className="h-12 ml-2" />
           </div>
 
-          {/* CENTER TITLE */}
+          {/* CENTER TITLE & SUBTITLE */}
           <div className="w-1/2 text-center">
             <h1 className="text-white font-bold text-xl tracking-widest">
               {inputValues.word1}
             </h1>
             <p className="text-white text-xs tracking-wide">
-              ONLINE RESISTANCE MONITORING SYSTEM
+              {inputValues.word2}
             </p>
           </div>
 

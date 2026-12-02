@@ -17,6 +17,12 @@ const Alert = React.forwardRef(function Alert(props, ref) {
   return <MuiAlert elevation={6} ref={ref} variant="filled" {...props} />;
 });
 
+// code for title change start here
+const DEFAULT_HEADER = {
+  word1: "INDIAN AIRFORCE",
+  word2: "ONLINE RESISTANCE MONITORING SYSTEM",
+};
+
 function App() {
   const {
     register,
@@ -92,12 +98,22 @@ function App() {
   };
 
   // code for title change start here
+  // code for title change start here
   const loadSavedData = () => {
-    const savedData = localStorage.getItem("inputValues");
-    return savedData
-      ? JSON.parse(savedData)
-      : { word1: "Indian Airforce", word2: "", word3: "" };
+    try {
+      const savedData = localStorage.getItem("inputValues");
+      if (!savedData) return DEFAULT_HEADER;
+      const parsed = JSON.parse(savedData);
+      return {
+        word1: parsed.word1 || DEFAULT_HEADER.word1,
+        word2: parsed.word2 ?? DEFAULT_HEADER.word2,
+      };
+    } catch (error) {
+      console.error("Error reading inputValues from localStorage:", error);
+      return DEFAULT_HEADER;
+    }
   };
+
   const [inputValues] = useState(loadSavedData());
   // code for title change end here
 

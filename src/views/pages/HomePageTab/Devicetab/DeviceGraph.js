@@ -385,60 +385,43 @@ export default function Graph({
   return (
     <>
       <Grid container className="graph-container mt-32 mb-40">
-        <Grid
-          container
-          direction="row"
-          justifyContent="space-between"
-          alignItems="center"
-          className="grapgh-head"
-        >
-          <Grid item md={6}>
-            <Grid
-              container
-              direction="row"
-              justifyContent="space-between"
-              alignItems="center"
-            >
-              <Grid item>
-                <Typography
-                  align="center"
-                  className="width100  white-typo ml-12"
-                >
-                  Device UID :{" "}
-                  <span className="white-typo"> #{device?.nodeUid} </span>
-                </Typography>
-              </Grid>
-              <Grid item>
-                <Typography className="white-typo">
-                  Device Name :
-                  <span className="white-typo"> {device?.deviceName} </span>
-                </Typography>
-              </Grid>
-            </Grid>
-          </Grid>
-          <Grid item md={6}>
-            <Grid container justifyContent="space-between">
-              <Typography></Typography>
-              <Typography className="white-typo mt-8">
-                Temperature :{" "}
-                <span
-                  className="red-typo"
-                  style={{
-                    backgroundColor: "#f7f8fd",
-                    border: "2px solid #ffffff",
-                    borderRadius: "6px",
-                    padding: "1px",
-                  }}
-                >
-                  {getTempValue({ msg: device }).toFixed(2)} °C
+        <div className="w-full overflow-x-auto">
+          <div className="grapgh-head !h-auto min-h-[48px] flex w-full min-w-[700px] flex-row items-center justify-between gap-4 px-4 py-2.5">
+            {/* Left: Device UID & Device Name */}
+            <div className="flex flex-nowrap items-center gap-x-8">
+              <Typography className="white-typo whitespace-nowrap text-base">
+                Device UID :{" "}
+                <span className="white-typo font-semibold">
+                  #{device?.nodeUid}
                 </span>
               </Typography>
-              <Typography className="white-typo mt-8 ">
-                Humidity :{" "}
-                <span className="white-typo">
-                  {getHumValue({ msg: device }).toFixed(2)} %
+
+              <Typography className="white-typo whitespace-nowrap text-base">
+                Device Name :{" "}
+                <span className="white-typo font-semibold">
+                  {device?.deviceName}
                 </span>
               </Typography>
+            </div>
+
+            {/* Right: Download Report Button */}
+            <div className="flex flex-nowrap items-center justify-end gap-4 shrink-0">
+              {/* 
+      <Typography className="white-typo whitespace-nowrap text-base">
+        Temp. :{" "}
+        <span className="red-typo inline-block rounded-md border-2 border-white bg-[#f7f8fd] px-1.5 py-0.5 font-semibold">
+          {getTempValue({ msg: device }).toFixed(2)} °C
+        </span>
+      </Typography>
+
+      <Typography className="white-typo whitespace-nowrap text-base">
+        Humi. :{" "}
+        <span className="white-typo font-semibold">
+          {getHumValue({ msg: device }).toFixed(2)} %
+        </span>
+      </Typography> 
+      */}
+
               <DewnloadReport
                 GraphDate={startDate}
                 sensor={sensor}
@@ -446,9 +429,10 @@ export default function Graph({
                 device={device}
                 DataSets={DataSets}
               />
-            </Grid>
-          </Grid>
-        </Grid>
+            </div>
+          </div>
+        </div>
+
         <Grid
           container
           direction="row"
@@ -460,7 +444,7 @@ export default function Graph({
               <TextField
                 select
                 variant="outlined"
-                defaultValue="RES"
+                value={sensor}
                 onChange={(e) => SensorTypeChange(e.target.value)}
                 sx={{
                   backgroundColor: "#fff",
@@ -499,7 +483,7 @@ export default function Graph({
                 <TextField
                   select
                   variant="outlined"
-                  defaultValue="1"
+                  value={String(phasevalue)}
                   onChange={(e) => PhaseValueChange(e.target.value)}
                   sx={{
                     backgroundColor: "#fff",
@@ -522,7 +506,7 @@ export default function Graph({
                     },
                   }}
                 >
-                  {Array.from({ length: Number(device?.vmrSensor || 0) }).map(
+                  {Array.from({ length: Number(device?.vmrSensors || 0) }).map(
                     (_, i) => (
                       <MenuItem key={i} value={String(i + 1)}>
                         PH{i + 1}

@@ -21,7 +21,7 @@ function TabPanel(props) {
       aria-labelledby={`simple-tab-${index}`}
       {...other}
     >
-      {value === index && <Typography>{children}</Typography>}
+      {value === index && <div className="w-full">{children}</div>}
     </div>
   );
 }
@@ -37,6 +37,23 @@ function a11yProps(index) {
     "aria-controls": `simple-tabpanel-${index}`,
   };
 }
+
+const getDeviceTempValue = (device) =>
+  Number(
+    device?.TempValues?.DATASTREAMS?.[0]?.value ??
+      device?.DATASTREAMS?.[0]?.value ??
+      device?.temp ??
+      0,
+  );
+
+const getDeviceHumValue = (device) =>
+  Number(
+    device?.HumValues?.DATASTREAMS?.[0]?.value ??
+      device?.DATASTREAMS?.[0]?.value ??
+      device?.humidity ??
+      0,
+  );
+
 function App({ deviceID, value1, setValue1, value }) {
   const [deviceID2, setDeviceID2] = useState(null);
   const [sensor, setSensor] = useState("RES");
@@ -191,562 +208,216 @@ function App({ deviceID, value1, setValue1, value }) {
           </Grid>
         </Grid>
 
-        {/* chat pi line  */}
+        {/* Responsive selected-sensor live view */}
+        <Grid container className="mt-16 w-full">
+          <TabPanel
+            value={value1}
+            index={value1}
+            className="w-full min-w-0"
+          >
+            <section className="mt-4 w-full overflow-hidden rounded-lg border border-slate-200 bg-white">
+              <div className="flex flex-col gap-3 bg-slate-50 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+                <div className="min-w-0">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                    Device
+                  </p>
+                  <p className="truncate text-base font-semibold text-slate-900">
+                    {sensorValue?.deviceName || "No device selected"}
+                  </p>
+                </div>
 
-        <Grid container className="mt-16">
-          {value1 === 0 ? (
-            <TabPanel value={value1} index={0} className="width100">
-              <Typography align="right"></Typography>
-              <Grid container className=" mt-24 border-grey">
-                <Grid item md={1.5}>
-                  <Typography
-                    align="center"
-                    className="width100 table-head table-head fw-500"
-                  >
-                    DEVICE NAME
+                <div className="flex flex-wrap items-center gap-3">
+                  <span className="rounded-full bg-blue-900 px-3 py-1 text-xs font-bold text-white">
+                    {sensor || "RES"}
+                  </span>
+                  <Typography className="blue-typo cursor-pointer text-sm font-medium">
+                    <Viewprofile sensorValue={sensorValue} deviceID2={deviceID2} />
                   </Typography>
-                  <Typography className="table-freecell"> </Typography>
+                </div>
+              </div>
 
-                  <Grid
-                    container
-                    direction="row"
-                    alignItems="center"
-                    sx={{
-                      borderRight: "1px solid #dddddd",
-                      paddingBottom: "20px",
-                    }}
-                  >
-                    <Grid item className="width100">
-                      <Typography
-                        align="center"
-                        className="width100  heading-black  "
-                      >
-                        {sensorValue?.deviceName}
-                      </Typography>
-                      <Typography
-                        align="center"
-                        className="width100 blue-typo cursor "
-                      >
-                        <Viewprofile
-                          sensorValue={sensorValue}
-                          deviceID2={deviceID2}
-                        />
-                      </Typography>
-                    </Grid>
-                  </Grid>
-                </Grid>
-                {sensorValue?.resSensors ? (
-                  <Grid
-                    item
-                    md={
-                      sensorValue?.nerSensors &&
-                      sensorValue?.resSensors &&
-                      sensorValue?.spdSensors &&
-                      sensorValue.vmrSensors
-                        ? 1.3
-                        : 0 ||
-                            (sensorValue?.nerSensors &&
-                              sensorValue?.resSensors &&
-                              sensorValue?.spdSensors)
-                          ? 3.5
-                          : 0 ||
-                              (sensorValue?.nerSensors &&
-                                sensorValue?.resSensors &&
-                                sensorValue?.vmrSensors)
-                            ? 1.5
-                            : 0 ||
-                                (sensorValue?.spdSensors &&
-                                  sensorValue?.resSensors &&
-                                  sensorValue?.vmrSensors)
-                              ? 1.7
-                              : 0 ||
-                                  (sensorValue?.nerSensors &&
-                                    sensorValue?.resSensors)
-                                ? 5.25
-                                : 0 ||
-                                    (sensorValue?.spdSensors &&
-                                      sensorValue?.resSensors)
-                                  ? 5.25
-                                  : 0 ||
-                                      (sensorValue?.vmrSensors &&
-                                        sensorValue?.resSensors)
-                                    ? 1.5
-                                    : 0 || sensorValue?.resSensors
-                                      ? 10.5
-                                      : 0
-                    }
-                  >
-                    <Typography
-                      align="center"
-                      className="width100  table-head  bt  bb fw-500"
-                    >
-                      RESISTANCE
-                    </Typography>
-                    <Typography
-                      className="table-freecell"
-                      sx={{ borderLeft: "2px solid #dddddd" }}
-                    ></Typography>
-                    <Grid item xs={12}>
-                      <div style={{ textAlign: "center" }}>
-                        {sensorValue?.ResValues?.DATASTREAMS?.map(
-                          (item, index) => {
-                            return (
-                              <Typography
-                                key={index}
-                                align="center"
-                                style={{ display: "block" }}
-                                className={
-                                  sensorValue.resSensorsThreshold <
-                                  Object.values(item)[1]
-                                    ? "width100 table-cell table-cellbg fw-500 fs-14"
-                                    : "width100 table-cell fw-500 fs-14"
-                                }
-                              >
-                                R{index + 1} :
-                                <span> {Object.values(item)[1]} Ω</span>
-                              </Typography>
-                            );
-                          },
-                        )}
+              {(() => {
+                const resStreams = sensorValue?.ResValues?.DATASTREAMS;
+                const nerStreams = sensorValue?.NerValues?.DATASTREAMS;
+                const vmrStreams = sensorValue?.VmrValues?.DATASTREAMS;
+                const spdStreams = sensorValue?.SpdValues?.DATASTREAMS;
+
+                if (sensor === "RES") {
+                  if (!Array.isArray(resStreams) || resStreams.length === 0) {
+                    return (
+                      <div className="px-4 py-8 text-center text-sm text-slate-500">
+                        No Resistance data available
                       </div>
-                    </Grid>
-                  </Grid>
-                ) : null}
-                {sensorValue?.nerSensors ? (
-                  <Grid
-                    item
-                    md={
-                      sensorValue?.nerSensors &&
-                      sensorValue?.resSensors &&
-                      sensorValue?.spdSensors &&
-                      sensorValue.vmrSensors
-                        ? 1.3
-                        : 0 ||
-                            (sensorValue?.nerSensors &&
-                              sensorValue?.resSensors &&
-                              sensorValue?.spdSensors)
-                          ? 3.5
-                          : 0 ||
-                              (sensorValue?.nerSensors &&
-                                sensorValue?.resSensors &&
-                                sensorValue?.vmrSensors)
-                            ? 1.5
-                            : 0 ||
-                                (sensorValue?.nerSensors &&
-                                  sensorValue?.spdSensors &&
-                                  sensorValue?.vmrSensors)
-                              ? 1.5
-                              : 0 ||
-                                  (sensorValue?.nerSensors &&
-                                    sensorValue?.resSensors)
-                                ? 5.25
-                                : 0 ||
-                                    (sensorValue?.nerSensors &&
-                                      sensorValue?.spdSensors)
-                                  ? 5.25
-                                  : 0 ||
-                                      (sensorValue?.nerSensors &&
-                                        sensorValue?.vmrSensors)
-                                    ? 1.5
-                                    : 0 || sensorValue?.nerSensors
-                                      ? 10.5
-                                      : 0
-                    }
-                  >
-                    <Typography
-                      align="center"
-                      className="width100 table-head  fw-500"
-                    >
-                      GN
-                    </Typography>
-                    <Typography
-                      className="table-freecell"
-                      sx={{ borderLeft: "2px solid #dddddd" }}
-                    ></Typography>
-                    <Grid
-                      item
-                      xs={12}
-                      style={{
-                        display: "flex",
-                        flexDirection: "column",
-                        alignItems: "center",
-                        justifyContent: "center",
-                      }}
-                    >
-                      {sensorValue?.NerValues?.DATASTREAMS?.map(
-                        (item, index) => {
-                          return (
-                            <Typography
-                              key={index}
-                              align="center"
-                              className={
-                                sensorValue.nerSensorsThreshold <
-                                Object.values(item)[1]
-                                  ? "width100 table-cell table-cellbg fw-500 fs-14"
-                                  : "width100 table-cell fw-500 fs-14"
-                              }
-                            >
-                              GN{index + 1} :
-                              <span className="fw-500">
-                                {" "}
-                                {Object.values(item)[1]} V
-                              </span>
-                            </Typography>
-                          );
-                        },
-                      )}
-                    </Grid>
-                  </Grid>
-                ) : null}
+                    );
+                  }
 
-                {sensorValue?.vmrSensors ? (
-                  <Grid
-                    item
-                    md={
-                      sensorValue?.nerSensors &&
-                      sensorValue?.resSensors &&
-                      sensorValue?.spdSensors &&
-                      sensorValue.vmrSensors
-                        ? 6.4
-                        : 0 ||
-                            (sensorValue?.nerSensors &&
-                              sensorValue?.resSensors &&
-                              sensorValue?.spdSensors)
-                          ? 3.3
-                          : 0 ||
-                              (sensorValue?.nerSensors &&
-                                sensorValue?.resSensors &&
-                                sensorValue?.vmrSensors)
-                            ? 7.5
-                            : 0 ||
-                                (sensorValue?.nerSensors &&
-                                  sensorValue?.spdSensors &&
-                                  sensorValue?.vmrSensors)
-                              ? 7.5
-                              : 0 ||
-                                  (sensorValue?.spdSensors &&
-                                    sensorValue?.resSensors &&
-                                    sensorValue?.vmrSensors)
-                                ? 7
-                                : 0 ||
-                                    (sensorValue?.vmrSensors &&
-                                      sensorValue?.resSensors)
-                                  ? 9
-                                  : 0 ||
-                                      (sensorValue?.vmrSensors &&
-                                        sensorValue?.spdSensors)
-                                    ? 8
-                                    : 0 ||
-                                        (sensorValue?.vmrSensors &&
-                                          sensorValue?.nerSensors)
-                                      ? 9
-                                      : 0 || sensorValue?.vmrSensors
-                                        ? 10.5
-                                        : 0
-                    }
-                  >
-                    <Typography
-                      align="center"
-                      className="width100 table-head table-head-child fw-500"
-                    >
-                      PHASE
-                    </Typography>
-                    <Grid container>
-                      <Grid item md={2}>
-                        <Typography
-                          align="center"
-                          className="table-head  fw-600 table-head-child "
-                        >
-                          R
-                        </Typography>
+                  return (
+                    <div className="grid grid-cols-1 gap-3 p-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+                      {resStreams.map((item, index) => {
+                        const value = Number(item?.value ?? Object.values(item || {})[1] ?? 0);
+                        const high = value > Number(sensorValue?.resSensorsThreshold || 0);
+                        return (
+                          <div
+                            key={`res-${index}`}
+                            className={`rounded-lg border p-4 shadow-sm ${high ? "border-red-400 bg-red-50" : "border-slate-200 bg-white"}`}
+                          >
+                            <div className="mb-2 flex items-center justify-between gap-2">
+                              <span className="font-semibold text-slate-800">R{index + 1}</span>
+                              {high && <span className="rounded-full bg-red-600 px-2 py-0.5 text-xs font-bold text-white">HIGH</span>}
+                            </div>
+                            <p className={`text-lg font-bold ${high ? "text-red-600" : "text-slate-900"}`}>
+                              {value} Ω
+                            </p>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  );
+                }
 
-                        <Grid item>
-                          {sensorValue?.VmrValues?.DATASTREAMS?.map(
-                            (item, index) => {
-                              return (
-                                <>
-                                  <Grid item>
-                                    <Typography
-                                      align="center"
-                                      className={
-                                        sensorValue.vmrSensorsThreshold.r <
-                                        item?.value[0]?.value
-                                          ? "width100 table-cell table-cellbg fw-500 fs-14 "
-                                          : "width100  table-cell fw-500  fs-14"
-                                      }
-                                    >
-                                      R{index + 1}:
-                                      <span className="width100    fw-500 fs-14">
-                                        {item?.value[0]?.value} V
-                                      </span>
-                                    </Typography>
-                                  </Grid>{" "}
-                                </>
-                              );
-                            },
-                          )}
-                        </Grid>
-                      </Grid>
-                      <Grid item md={2}>
-                        <Typography
-                          align="center"
-                          className="table-head fw-600 table-head-child"
-                        >
-                          Y
-                        </Typography>{" "}
-                        <Grid item>
-                          {sensorValue?.VmrValues?.DATASTREAMS?.map(
-                            (item, index) => {
-                              return (
-                                <>
-                                  <Grid item>
-                                    <Typography
-                                      align="center"
-                                      // className="width100 table-cell fw-500"
-                                      className={
-                                        sensorValue.vmrSensorsThreshold.y <
-                                        item?.value[1]?.value
-                                          ? "width100 table-cell table-cellbg fw-500  fs-14"
-                                          : "width100  table-cell fw-500  fs-14"
-                                      }
-                                    >
-                                      Y{index + 1} :
-                                      <span className="width100    fw-500">
-                                        {item?.value[1]?.value} V
-                                      </span>
-                                    </Typography>
-                                  </Grid>{" "}
-                                </>
-                              );
-                            },
-                          )}
-                        </Grid>
-                      </Grid>
-                      <Grid item md={2}>
-                        <Typography
-                          align="center"
-                          className="table-head fw-600 table-head-child"
-                        >
-                          B
-                        </Typography>{" "}
-                        <Grid item>
-                          {sensorValue?.VmrValues?.DATASTREAMS?.map(
-                            (item, index) => {
-                              // //("Check data Data", item.value[0]);
-                              return (
-                                <>
-                                  <Grid item>
-                                    <Typography
-                                      align="center"
-                                      // className="width100 table-cell fw-500"
-                                      className={
-                                        sensorValue.vmrSensorsThreshold.b <
-                                        item?.value[2]?.value
-                                          ? "width100 table-cell table-cellbg fw-500  fs-14"
-                                          : "width100  table-cell fw-500  fs-14"
-                                      }
-                                    >
-                                      B{index + 1} :
-                                      <span className="width100    fw-500">
-                                        {item?.value[2]?.value} V
-                                      </span>
-                                    </Typography>
-                                  </Grid>{" "}
-                                </>
-                              );
-                            },
-                          )}
-                        </Grid>
-                      </Grid>
-                      <Grid item md={2}>
-                        <Typography
-                          align="center"
-                          className="table-head  fw-600 table-head-child "
-                        >
-                          RY
-                        </Typography>{" "}
-                        <Grid item>
-                          {sensorValue?.VmrValues?.DATASTREAMS?.map(
-                            (item, index) => {
-                              // //("Check data Data", item.value[0]);
-                              return (
-                                <>
-                                  <Grid item>
-                                    <Typography
-                                      align="center"
-                                      // className="width100 table-cell fw-500"
-                                      className={
-                                        sensorValue.vmrSensorsThreshold.ry <
-                                        item?.value[3]?.value
-                                          ? "width100 table-cell table-cellbg fw-500  fs-14"
-                                          : "width100  table-cell fw-500  fs-14"
-                                      }
-                                    >
-                                      RY{index + 1} :
-                                      <span className="width100    fw-500">
-                                        {item?.value[3]?.value} V
-                                      </span>
-                                    </Typography>
-                                  </Grid>{" "}
-                                </>
-                              );
-                            },
-                          )}
-                        </Grid>
-                      </Grid>
-                      <Grid item md={2}>
-                        <Typography
-                          align="center"
-                          className="table-head fw-600 table-head-child"
-                        >
-                          YB
-                        </Typography>{" "}
-                        <Grid item>
-                          {sensorValue?.VmrValues?.DATASTREAMS?.map(
-                            (item, index) => {
-                              // //("Check data Data", item.value[0]);
-                              return (
-                                <>
-                                  <Grid item>
-                                    <Typography
-                                      align="center"
-                                      // className="width100 table-cell fw-500"
-                                      className={
-                                        sensorValue.vmrSensorsThreshold.yb <
-                                        item?.value[4]?.value
-                                          ? "width100 table-cell table-cellbg fw-500 fs-14 "
-                                          : "width100  table-cell fw-500 fs-14 "
-                                      }
-                                    >
-                                      YB{index + 1} :
-                                      <span className="width100    fw-500">
-                                        {item?.value[4]?.value} V
-                                      </span>
-                                    </Typography>
-                                  </Grid>{" "}
-                                </>
-                              );
-                            },
-                          )}
-                        </Grid>
-                      </Grid>
-                      <Grid item md={2}>
-                        <Typography
-                          align="center"
-                          className="table-head fw-600  table-head-child"
-                        >
-                          RB
-                        </Typography>{" "}
-                        <Grid item>
-                          {sensorValue?.VmrValues?.DATASTREAMS?.map(
-                            (item, index) => {
-                              // //("Check data Data", item.value[0]);
-                              return (
-                                <>
-                                  <Grid item>
-                                    <Typography
-                                      align="center"
-                                      // className="width100 table-cell fw-500"
-                                      className={
-                                        sensorValue.vmrSensorsThreshold.rb <
-                                        item?.value[5]?.value
-                                          ? "width100 table-cell table-cellbg fw-500  fs-14"
-                                          : "width100  table-cell fw-500  fs-14"
-                                      }
-                                    >
-                                      RB{index + 1} :
-                                      <span className="width100    fw-500">
-                                        {item?.value[5]?.value} V
-                                      </span>
-                                    </Typography>
-                                  </Grid>{" "}
-                                </>
-                              );
-                            },
-                          )}
-                        </Grid>
-                      </Grid>
-                    </Grid>
-                  </Grid>
-                ) : null}
+                if (sensor === "NER") {
+                  if (!Array.isArray(nerStreams) || nerStreams.length === 0) {
+                    return (
+                      <div className="px-4 py-8 text-center text-sm text-slate-500">
+                        No GN data available
+                      </div>
+                    );
+                  }
 
-                {sensorValue?.spdSensors ? (
-                  <Grid
-                    item
-                    md={
-                      sensorValue?.nerSensors &&
-                      sensorValue?.resSensors &&
-                      sensorValue?.spdSensors &&
-                      sensorValue.vmrSensors
-                        ? 1.5
-                        : 0 ||
-                            (sensorValue?.nerSensors &&
-                              sensorValue?.resSensors &&
-                              sensorValue?.spdSensors)
-                          ? 3.5
-                          : 0 ||
-                              (sensorValue?.spdSensors &&
-                                sensorValue?.resSensors &&
-                                sensorValue?.vmrSensors)
-                            ? 1.8
-                            : 0 ||
-                                (sensorValue?.nerSensors &&
-                                  sensorValue?.spdSensors &&
-                                  sensorValue?.vmrSensors)
-                              ? 1.5
-                              : 0 ||
-                                  (sensorValue?.spdSensors &&
-                                    sensorValue?.resSensors)
-                                ? 5.25
-                                : 0 ||
-                                    (sensorValue?.nerSensors &&
-                                      sensorValue?.spdSensors)
-                                  ? 5.25
-                                  : 0 ||
-                                      (sensorValue?.vmrSensors &&
-                                        sensorValue?.spdSensors)
-                                    ? 2.5
-                                    : 0 || sensorValue?.spdSensors
-                                      ? 10.5
-                                      : 0
-                    }
-                  >
-                    <Typography align="center" className=" table-head fw-500">
-                      SPD
-                    </Typography>{" "}
-                    <Typography className="table-freecell"> </Typography>
-                    <Grid item>
-                      {sensorValue?.SpdValues?.DATASTREAMS?.map(
-                        (item, index) => {
-                          return (
-                            <>
-                              <Typography
-                                align="center"
-                                // className="width100 table-cell fw-500"
-                                className={
-                                  sensorValue?.spdSensorsThreshold < item.value
-                                    ? "width100 table-cell table-cellbg fw-500  fs-14"
-                                    : "width100  table-cell fw-500 fs-14"
-                                }
-                              >
-                                SPD{index + 1} :
-                                <span className="width100    fw-500">
-                                  {item.value} KA
-                                </span>
-                              </Typography>
-                            </>
-                          );
-                        },
-                      )}
-                    </Grid>
-                  </Grid>
-                ) : null}
-              </Grid>
+                  return (
+                    <div className="grid grid-cols-1 gap-3 p-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+                      {nerStreams.map((item, index) => {
+                        const value = Number(item?.value ?? Object.values(item || {})[1] ?? 0);
+                        const high = value > Number(sensorValue?.nerSensorsThreshold || 0);
+                        return (
+                          <div
+                            key={`ner-${index}`}
+                            className={`rounded-lg border p-4 shadow-sm ${high ? "border-red-400 bg-red-50" : "border-slate-200 bg-white"}`}
+                          >
+                            <div className="mb-2 flex items-center justify-between gap-2">
+                              <span className="font-semibold text-slate-800">GN{index + 1}</span>
+                              {high && <span className="rounded-full bg-red-600 px-2 py-0.5 text-xs font-bold text-white">HIGH</span>}
+                            </div>
+                            <p className={`text-lg font-bold ${high ? "text-red-600" : "text-slate-900"}`}>
+                              {value} V
+                            </p>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  );
+                }
 
-              {sensorValue &&
-                sensor &&
-                deviceID2 === sensorValue._id &&
-                value1 === 0 && (
+                if (sensor === "VMR") {
+                  if (!Array.isArray(vmrStreams) || vmrStreams.length === 0) {
+                    return (
+                      <div className="px-4 py-8 text-center text-sm text-slate-500">
+                        No Phase Meter data available
+                      </div>
+                    );
+                  }
+
+                  const labels = ["R", "Y", "B", "RY", "YB", "RB"];
+                  const thresholdKeys = ["r", "y", "b", "ry", "yb", "rb"];
+                  return (
+                    <div className="grid grid-cols-1 gap-3 p-4 sm:grid-cols-2 lg:grid-cols-3">
+                      {vmrStreams.map((item, index) => (
+                        <div key={`vmr-${index}`} className="rounded-lg border border-slate-200 bg-white p-3 shadow-sm">
+                          <p className="mb-3 font-semibold text-slate-800">PH{index + 1}</p>
+                          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
+                            {labels.map((label, phaseIndex) => {
+                              const value = Number(item?.value?.[phaseIndex]?.value ?? 0);
+                              const threshold = Number(sensorValue?.vmrSensorsThreshold?.[thresholdKeys[phaseIndex]] || 0);
+                              const high = value > threshold;
+                              return (
+                                <div
+                                  key={label}
+                                  className={`rounded-md border p-2 text-center ${high ? "border-red-400 bg-red-50" : "border-slate-200 bg-slate-50"}`}
+                                >
+                                  <div className="mb-1 flex items-center justify-between gap-1">
+                                    <span className="text-xs font-semibold text-slate-600">{label}</span>
+                                    {high && <span className="text-[9px] font-bold text-red-600">HIGH</span>}
+                                  </div>
+                                  <p className={`text-sm font-bold ${high ? "text-red-600" : "text-slate-900"}`}>
+                                    {value} V
+                                  </p>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  );
+                }
+
+                if (sensor === "SPD") {
+                  if (!Array.isArray(spdStreams) || spdStreams.length === 0) {
+                    return (
+                      <div className="px-4 py-8 text-center text-sm text-slate-500">
+                        No SPD data available
+                      </div>
+                    );
+                  }
+
+                  return (
+                    <div className="grid grid-cols-1 gap-3 p-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+                      {spdStreams.map((item, index) => {
+                        const value = Number(item?.value ?? 0);
+                        const high = value > Number(sensorValue?.spdSensorsThreshold || 0);
+                        return (
+                          <div
+                            key={`spd-${index}`}
+                            className={`rounded-lg border p-4 shadow-sm ${high ? "border-red-400 bg-red-50" : "border-slate-200 bg-white"}`}
+                          >
+                            <div className="mb-2 flex items-center justify-between gap-2">
+                              <span className="font-semibold text-slate-800">SPD{index + 1}</span>
+                              {high && <span className="rounded-full bg-red-600 px-2 py-0.5 text-xs font-bold text-white">HIGH</span>}
+                            </div>
+                            <p className={`text-lg font-bold ${high ? "text-red-600" : "text-slate-900"}`}>
+                              {value} KA
+                            </p>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  );
+                }
+
+                if (sensor === "TEMP" || sensor === "HUM") {
+                  const isTemp = sensor === "TEMP";
+                  const value = isTemp ? getDeviceTempValue(sensorValue) : getDeviceHumValue(sensorValue);
+                  return (
+                    <div className="grid grid-cols-1 gap-3 p-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+                      <div className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
+                        <p className="mb-2 font-semibold text-slate-800">
+                          {isTemp ? "Temperature" : "Humidity"}
+                        </p>
+                        <p className="text-lg font-bold text-slate-900">
+                          {value.toFixed(2)} {isTemp ? "°C" : "%"}
+                        </p>
+                      </div>
+                    </div>
+                  );
+                }
+
+                return (
+                  <div className="px-4 py-8 text-center text-sm text-slate-500">
+                    No live data available for this sensor
+                  </div>
+                );
+              })()}
+            </section>
+
+            {sensorValue &&
+              sensor &&
+              deviceID2 === sensorValue._id &&
+              (showGraph ? (
+                <Suspense
+                  fallback={
+                    <div className="mt-8 h-80 rounded-xl bg-slate-100 animate-pulse" />
+                  }
+                >
                   <DeviceGraph
                     device={sensorValue}
                     deviceID2={deviceID2}
@@ -755,578 +426,15 @@ function App({ deviceID, value1, setValue1, value }) {
                     SensorTypeChange={SensorTypeChange}
                     intervalId={intervalId}
                   />
-                )}
-            </TabPanel>
-
-          ) : (
-
-
-            <TabPanel value={value1} index={value1} className="width100">
-              <Typography align="right"></Typography>
-              <Grid container className=" mt-24 border-grey">
-                <Grid item md={1.5}>
-                  <Typography
-                    align="center"
-                    className="width100 table-head table-head fw-500"
-                  >
-                    DEVICE NAME
-                  </Typography>
-                  <Typography className="table-freecell"> </Typography>
-
-                  <Grid
-                    container
-                    direction="row"
-                    alignItems="center"
-                    sx={{
-                      borderRight: "1px solid #dddddd",
-                      paddingBottom: "20px",
-                    }}
-                  >
-                    <Grid item className="width100">
-                      <Typography
-                        align="center"
-                        className="width100  heading-black  "
-                      >
-                        {sensorValue?.deviceName}
-                      </Typography>
-                      <Typography
-                        align="center"
-                        className="width100 blue-typo cursor "
-                      >
-                        <Viewprofile sensorValue={sensorValue} />
-                      </Typography>
-                    </Grid>
-                  </Grid>
-                </Grid>
-                {sensorValue?.resSensors ? (
-                  <Grid
-                    item
-                    md={
-                      sensorValue?.nerSensors &&
-                      sensorValue?.resSensors &&
-                      sensorValue?.spdSensors &&
-                      sensorValue.vmrSensors
-                        ? 1.3
-                        : 0 ||
-                            (sensorValue?.nerSensors &&
-                              sensorValue?.resSensors &&
-                              sensorValue?.spdSensors)
-                          ? 3.5
-                          : 0 ||
-                              (sensorValue?.nerSensors &&
-                                sensorValue?.resSensors &&
-                                sensorValue?.vmrSensors)
-                            ? 1.5
-                            : 0 ||
-                                (sensorValue?.spdSensors &&
-                                  sensorValue?.resSensors &&
-                                  sensorValue?.vmrSensors)
-                              ? 1.7
-                              : 0 ||
-                                  (sensorValue?.nerSensors &&
-                                    sensorValue?.resSensors)
-                                ? 5.25
-                                : 0 ||
-                                    (sensorValue?.spdSensors &&
-                                      sensorValue?.resSensors)
-                                  ? 5.25
-                                  : 0 ||
-                                      (sensorValue?.vmrSensors &&
-                                        sensorValue?.resSensors)
-                                    ? 1.5
-                                    : 0 || sensorValue?.resSensors
-                                      ? 10.5
-                                      : 0
-                    }
-                  >
-                    <Typography
-                      align="center"
-                      className="width100  table-head  bt  bb fw-500"
-                    >
-                      RESISTANCE
-                    </Typography>
-                    <Typography
-                      className="table-freecell"
-                      sx={{ borderLeft: "2px solid #dddddd" }}
-                    ></Typography>
-                    <Grid item>
-                      {sensorValue?.ResValues?.DATASTREAMS?.map(
-                        (item, index) => {
-                          return (
-                            <>
-                              <Typography
-                                align="center"
-                                className={
-                                  sensorValue.resSensorsThreshold <
-                                  Object.values(item)[1]
-                                    ? "width100 table-cell table-cellbg fw-500 fs-14 "
-                                    : "width100  table-cell fw-500 fs-14 "
-                                }
-                              >
-                                R{index + 1} :
-                                <span>{Object.values(item)[1]} Ω</span>
-                              </Typography>
-                            </>
-                          );
-                        },
-                      )}
-                    </Grid>
-                  </Grid>
-                ) : null}
-                {sensorValue?.nerSensors ? (
-                  <Grid
-                    item
-                    md={
-                      sensorValue?.nerSensors &&
-                      sensorValue?.resSensors &&
-                      sensorValue?.spdSensors &&
-                      sensorValue.vmrSensors
-                        ? 1.3
-                        : 0 ||
-                            (sensorValue?.nerSensors &&
-                              sensorValue?.resSensors &&
-                              sensorValue?.spdSensors)
-                          ? 3.5
-                          : 0 ||
-                              (sensorValue?.nerSensors &&
-                                sensorValue?.resSensors &&
-                                sensorValue?.vmrSensors)
-                            ? 1.5
-                            : 0 ||
-                                (sensorValue?.nerSensors &&
-                                  sensorValue?.spdSensors &&
-                                  sensorValue?.vmrSensors)
-                              ? 1.5
-                              : 0 ||
-                                  (sensorValue?.nerSensors &&
-                                    sensorValue?.resSensors)
-                                ? 5.25
-                                : 0 ||
-                                    (sensorValue?.nerSensors &&
-                                      sensorValue?.spdSensors)
-                                  ? 5.25
-                                  : 0 ||
-                                      (sensorValue?.nerSensors &&
-                                        sensorValue?.vmrSensors)
-                                    ? 1.5
-                                    : 0 || sensorValue?.nerSensors
-                                      ? 10.5
-                                      : 0
-                    }
-                  >
-                    <Typography
-                      align="center"
-                      className="width100 table-head  fw-500"
-                    >
-                      GN
-                    </Typography>
-                    <Typography
-                      className="table-freecell"
-                      sx={{ borderLeft: "2px solid #dddddd" }}
-                    ></Typography>
-                    <Grid item>
-                      {sensorValue?.NerValues?.DATASTREAMS?.map(
-                        (item, index) => {
-                          return (
-                            <>
-                              <Typography
-                                align="center"
-                                // className="width100 table-cell fw-500"
-                                className={
-                                  sensorValue.nerSensorsThreshold <
-                                  Object.values(item)[1]
-                                    ? "width100 table-cell table-cellbg fw-500  fs-14"
-                                    : "width100  table-cell fw-500  fs-14"
-                                }
-                              >
-                                GN{index + 1} :
-                                <span className="width100    fw-500">
-                                  {Object.values(item)[1]} V
-                                </span>
-                              </Typography>
-                            </>
-                          );
-                        },
-                      )}
-                    </Grid>
-                  </Grid>
-                ) : null}
-
-                {sensorValue?.vmrSensors ? (
-                  <Grid
-                    item
-                    md={
-                      sensorValue?.nerSensors &&
-                      sensorValue?.resSensors &&
-                      sensorValue?.spdSensors &&
-                      sensorValue.vmrSensors
-                        ? 6.4
-                        : 0 ||
-                            (sensorValue?.nerSensors &&
-                              sensorValue?.resSensors &&
-                              sensorValue?.spdSensors)
-                          ? 3.3
-                          : 0 ||
-                              (sensorValue?.nerSensors &&
-                                sensorValue?.resSensors &&
-                                sensorValue?.vmrSensors)
-                            ? 7.5
-                            : 0 ||
-                                (sensorValue?.nerSensors &&
-                                  sensorValue?.spdSensors &&
-                                  sensorValue?.vmrSensors)
-                              ? 7.5
-                              : 0 ||
-                                  (sensorValue?.spdSensors &&
-                                    sensorValue?.resSensors &&
-                                    sensorValue?.vmrSensors)
-                                ? 7
-                                : 0 ||
-                                    (sensorValue?.vmrSensors &&
-                                      sensorValue?.resSensors)
-                                  ? 9
-                                  : 0 ||
-                                      (sensorValue?.vmrSensors &&
-                                        sensorValue?.spdSensors)
-                                    ? 8
-                                    : 0 ||
-                                        (sensorValue?.vmrSensors &&
-                                          sensorValue?.nerSensors)
-                                      ? 9
-                                      : 0 || sensorValue?.vmrSensors
-                                        ? 10.5
-                                        : 0
-                    }
-                  >
-                    <Typography
-                      align="center"
-                      className="width100 table-head table-head-child fw-500"
-                    >
-                      PHASE
-                    </Typography>
-                    <Grid container>
-                      <Grid item md={2}>
-                        <Typography
-                          align="center"
-                          className="table-head  fw-600 table-head-child "
-                        >
-                          R
-                        </Typography>
-
-                        <Grid item>
-                          {sensorValue?.VmrValues?.DATASTREAMS?.map(
-                            (item, index) => {
-                              // //("Check data Data", item.value[0]);
-                              return (
-                                <>
-                                  <Grid item>
-                                    <Typography
-                                      align="center"
-                                      // className="width100 table-cell fw-500"
-                                      className={
-                                        sensorValue.vmrSensorsThreshold.r <
-                                        item?.value[0]?.value
-                                          ? "width100 table-cell table-cellbg fw-500 fs-14 "
-                                          : "width100  table-cell fw-500  fs-14"
-                                      }
-                                    >
-                                      R{index + 1}:
-                                      <span className="width100    fw-500 fs-14">
-                                        {item?.value[0]?.value} V
-                                      </span>
-                                    </Typography>
-                                  </Grid>{" "}
-                                </>
-                              );
-                            },
-                          )}
-                        </Grid>
-                      </Grid>
-                      <Grid item md={2}>
-                        <Typography
-                          align="center"
-                          className="table-head fw-600 table-head-child"
-                        >
-                          Y
-                        </Typography>{" "}
-                        <Grid item>
-                          {sensorValue?.VmrValues?.DATASTREAMS?.map(
-                            (item, index) => {
-                              // //("Check data Data", item.value[0]);
-                              return (
-                                <>
-                                  <Grid item>
-                                    <Typography
-                                      align="center"
-                                      // className="width100 table-cell fw-500"
-                                      className={
-                                        sensorValue.vmrSensorsThreshold.y <
-                                        item?.value[1]?.value
-                                          ? "width100 table-cell table-cellbg fw-500  fs-14"
-                                          : "width100  table-cell fw-500  fs-14"
-                                      }
-                                    >
-                                      Y{index + 1} :
-                                      <span className="width100    fw-500">
-                                        {item?.value[1]?.value} V
-                                      </span>
-                                    </Typography>
-                                  </Grid>{" "}
-                                </>
-                              );
-                            },
-                          )}
-                        </Grid>
-                      </Grid>
-                      <Grid item md={2}>
-                        <Typography
-                          align="center"
-                          className="table-head fw-600 table-head-child"
-                        >
-                          B
-                        </Typography>{" "}
-                        <Grid item>
-                          {sensorValue?.VmrValues?.DATASTREAMS?.map(
-                            (item, index) => {
-                              // //("Check data Data", item.value[0]);
-                              return (
-                                <>
-                                  <Grid item>
-                                    <Typography
-                                      align="center"
-                                      // className="width100 table-cell fw-500"
-                                      className={
-                                        sensorValue.vmrSensorsThreshold.b <
-                                        item?.value[2]?.value
-                                          ? "width100 table-cell table-cellbg fw-500  fs-14"
-                                          : "width100  table-cell fw-500  fs-14"
-                                      }
-                                    >
-                                      B{index + 1} :
-                                      <span className="width100    fw-500">
-                                        {item?.value[2]?.value} V
-                                      </span>
-                                    </Typography>
-                                  </Grid>{" "}
-                                </>
-                              );
-                            },
-                          )}
-                        </Grid>
-                      </Grid>
-                      <Grid item md={2}>
-                        <Typography
-                          align="center"
-                          className="table-head  fw-600 table-head-child "
-                        >
-                          RY
-                        </Typography>{" "}
-                        <Grid item>
-                          {sensorValue?.VmrValues?.DATASTREAMS?.map(
-                            (item, index) => {
-                              // //("Check data Data", item.value[0]);
-                              return (
-                                <>
-                                  <Grid item>
-                                    <Typography
-                                      align="center"
-                                      // className="width100 table-cell fw-500"
-                                      className={
-                                        sensorValue.vmrSensorsThreshold.ry <
-                                        item?.value[3]?.value
-                                          ? "width100 table-cell table-cellbg fw-500  fs-14"
-                                          : "width100  table-cell fw-500  fs-14"
-                                      }
-                                    >
-                                      RY{index + 1} :
-                                      <span className="width100    fw-500">
-                                        {item?.value[3]?.value} V
-                                      </span>
-                                    </Typography>
-                                  </Grid>{" "}
-                                </>
-                              );
-                            },
-                          )}
-                        </Grid>
-                      </Grid>
-                      <Grid item md={2}>
-                        <Typography
-                          align="center"
-                          className="table-head fw-600 table-head-child"
-                        >
-                          YB
-                        </Typography>{" "}
-                        <Grid item>
-                          {sensorValue?.VmrValues?.DATASTREAMS?.map(
-                            (item, index) => {
-                              // //("Check data Data", item.value[0]);
-                              return (
-                                <>
-                                  <Grid item>
-                                    <Typography
-                                      align="center"
-                                      // className="width100 table-cell fw-500"
-                                      className={
-                                        sensorValue.vmrSensorsThreshold.yb <
-                                        item?.value[4]?.value
-                                          ? "width100 table-cell table-cellbg fw-500 fs-14 "
-                                          : "width100  table-cell fw-500 fs-14 "
-                                      }
-                                    >
-                                      YB{index + 1} :
-                                      <span className="width100    fw-500">
-                                        {item?.value[4]?.value} V
-                                      </span>
-                                    </Typography>
-                                  </Grid>{" "}
-                                </>
-                              );
-                            },
-                          )}
-                        </Grid>
-                      </Grid>
-                      <Grid item md={2}>
-                        <Typography
-                          align="center"
-                          className="table-head fw-600  table-head-child"
-                        >
-                          RB
-                        </Typography>{" "}
-                        <Grid item>
-                          {sensorValue?.VmrValues?.DATASTREAMS?.map(
-                            (item, index) => {
-                              // //("Check data Data", item.value[0]);
-                              return (
-                                <>
-                                  <Grid item>
-                                    <Typography
-                                      align="center"
-                                      // className="width100 table-cell fw-500"
-                                      className={
-                                        sensorValue.vmrSensorsThreshold.rb <
-                                        item?.value[5]?.value
-                                          ? "width100 table-cell table-cellbg fw-500  fs-14"
-                                          : "width100  table-cell fw-500  fs-14"
-                                      }
-                                    >
-                                      RB{index + 1} :
-                                      <span className="width100    fw-500">
-                                        {item?.value[5]?.value} V
-                                      </span>
-                                    </Typography>
-                                  </Grid>{" "}
-                                </>
-                              );
-                            },
-                          )}
-                        </Grid>
-                      </Grid>
-                    </Grid>
-                  </Grid>
-                ) : null}
-
-                {sensorValue?.spdSensors ? (
-                  <Grid
-                    item
-                    md={
-                      sensorValue?.nerSensors &&
-                      sensorValue?.resSensors &&
-                      sensorValue?.spdSensors &&
-                      sensorValue.vmrSensors
-                        ? 1.5
-                        : 0 ||
-                            (sensorValue?.nerSensors &&
-                              sensorValue?.resSensors &&
-                              sensorValue?.spdSensors)
-                          ? 3.5
-                          : 0 ||
-                              (sensorValue?.spdSensors &&
-                                sensorValue?.resSensors &&
-                                sensorValue?.vmrSensors)
-                            ? 1.8
-                            : 0 ||
-                                (sensorValue?.nerSensors &&
-                                  sensorValue?.spdSensors &&
-                                  sensorValue?.vmrSensors)
-                              ? 1.5
-                              : 0 ||
-                                  (sensorValue?.spdSensors &&
-                                    sensorValue?.resSensors)
-                                ? 5.25
-                                : 0 ||
-                                    (sensorValue?.nerSensors &&
-                                      sensorValue?.spdSensors)
-                                  ? 5.25
-                                  : 0 ||
-                                      (sensorValue?.vmrSensors &&
-                                        sensorValue?.spdSensors)
-                                    ? 2.5
-                                    : 0 || sensorValue?.spdSensors
-                                      ? 10.5
-                                      : 0
-                    }
-                  >
-                    <Typography align="center" className=" table-head fw-500">
-                      SPD
-                    </Typography>{" "}
-                    <Typography className="table-freecell"> </Typography>
-                    <Grid item>
-                      {sensorValue?.SpdValues?.DATASTREAMS?.map(
-                        (item, index) => {
-                          return (
-                            <>
-                              <Typography
-                                align="center"
-                                // className="width100 table-cell fw-500"
-                                className={
-                                  sensorValue?.spdSensorsThreshold < item.value
-                                    ? "width100 table-cell table-cellbg fw-500  fs-14"
-                                    : "width100  table-cell fw-500 fs-14"
-                                }
-                              >
-                                SPD{index + 1} :
-                                <span className="width100    fw-500">
-                                  {item.value} KA
-                                </span>
-                              </Typography>
-                            </>
-                          );
-                        },
-                      )}
-                    </Grid>
-                  </Grid>
-                ) : null}
-              </Grid>
-              {sensorValue && sensor && deviceID2 === sensorValue._id && (
-                showGraph ? (
-                  <Suspense
-                    fallback={
-                      <div className="mt-8 h-80 rounded-xl bg-slate-100 animate-pulse" />
-                    }
-                  >
-                    <DeviceGraph
-                      device={sensorValue}
-                      deviceID2={deviceID2}
-                      sensor={sensor}
-                      setSensor={setSensor}
-                      SensorTypeChange={SensorTypeChange}
-                      intervalId={intervalId}
-                    />
-                  </Suspense>
-                ) : (
-                  <div className="mt-8 h-80 rounded-xl bg-slate-100 animate-pulse" />
-                )
-              )}
-
-            </TabPanel>
-          )}
+                </Suspense>
+              ) : (
+                <div className="mt-8 h-80 rounded-xl bg-slate-100 animate-pulse" />
+              ))}
+          </TabPanel>
         </Grid>
       </Grid>
     </>
   );
 }
 
-
 export default App;
-
