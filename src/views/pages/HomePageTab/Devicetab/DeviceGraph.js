@@ -470,57 +470,94 @@ export default function Graph({
 
           <div className="w-full md:w-auto text-left md:text-right">
             {graphData && graphData.length > 0 ? (
-              <div className="inline-block text-left bg-white p-2 px-3.5 rounded-lg border border-gray-200 shadow-sm">
-                <div className="flex items-center gap-2">
-                  {/* Tailwind Pulse Dot */}
-                  <span className="relative flex h-2 w-2">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
-                    <span className="relative inline-flex rounded-full h-2 w-2 bg-green-500"></span>
-                  </span>
-                  <span className="text-xs text-gray-500 font-bold uppercase tracking-wider">
-                    Live: {graphData[graphData.length - 1]?.date}{" "}
-                    {graphData[graphData.length - 1]?.time}
-                  </span>
-                </div>
+              (() => {
+                const lastEntry = graphData[graphData.length - 1];
+                const hasTimestamp =
+                  lastEntry && lastEntry.date && lastEntry.time;
 
-                {/* Styled Border Pill Badges */}
-                <div className="flex flex-wrap gap-1.5 mt-1.5">
-                  {chartSeries.map((series, index) => {
-                    const lastValue = series.data
-                      ? series.data[series.data.length - 1]
-                      : null;
-                    const parsedValue =
-                      lastValue && typeof lastValue === "object"
-                        ? lastValue.y
-                        : lastValue;
-                    const color =
-                      BORDER_COLORS[index % BORDER_COLORS.length] || "#3b82f6";
+                let isOffline = true;
+                if (hasTimestamp) {
+                  const lastDataTime = new Date(
+                    `${lastEntry.date} ${lastEntry.time}`,
+                  ).getTime();
+                  const currentTime = new Date().getTime();
+                  const diffInMinutes =
+                    (currentTime - lastDataTime) / (1000 * 60);
+                  isOffline = isNaN(diffInMinutes) || diffInMinutes > 12;
+                }
 
-                    return (
-                      <div
-                        key={index}
-                        style={{
-                          borderColor: color,
-                          backgroundColor: `${color}0d`,
-                        }}
-                        className="border rounded px-2 py-0.5 flex items-center"
-                      >
+                return (
+                  <div className="inline-block text-left bg-white p-2 px-3.5 rounded-lg border border-gray-200 shadow-sm">
+                    <div className="flex items-center gap-2">
+                      {/* Dynamic Status Indicator Dot */}
+                      <span className="relative flex h-2 w-2">
+                        {!isOffline && (
+                          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
+                        )}
                         <span
-                          style={{ color: color }}
-                          className="text-xs font-bold"
-                        >
-                          {series.name}:{" "}
-                          {parsedValue !== undefined &&
-                          parsedValue !== null &&
-                          !isNaN(Number(parsedValue))
-                            ? Number(parsedValue).toFixed(2)
-                            : "0.00"}
-                        </span>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
+                          className={`relative inline-flex rounded-full h-2 w-2 ${
+                            isOffline ? "bg-red-500" : "bg-green-500"
+                          }`}
+                        ></span>
+                      </span>
+
+                      {/* Dynamic Status Text */}
+                      <span
+                        className={`text-xs font-bold uppercase tracking-wider ${
+                          isOffline ? "text-red-500" : "text-gray-500"
+                        }`}
+                      >
+                        {isOffline ? (
+                          "Offline"
+                        ) : (
+                          <>
+                            Live: {lastEntry?.date} {lastEntry?.time}
+                          </>
+                        )}
+                      </span>
+                    </div>
+
+                    {/* Styled Border Pill Badges */}
+                    <div className="flex flex-wrap gap-1.5 mt-1.5">
+                      {chartSeries.map((series, index) => {
+                        const lastValue = series.data
+                          ? series.data[series.data.length - 1]
+                          : null;
+                        const parsedValue =
+                          lastValue && typeof lastValue === "object"
+                            ? lastValue.y
+                            : lastValue;
+                        const color =
+                          BORDER_COLORS[index % BORDER_COLORS.length] ||
+                          "#3b82f6";
+
+                        return (
+                          <div
+                            key={index}
+                            style={{
+                              borderColor: color,
+                              backgroundColor: `${color}0d`,
+                            }}
+                            className="border rounded px-2 py-0.5 flex items-center"
+                          >
+                            <span
+                              style={{ color: color }}
+                              className="text-xs font-bold"
+                            >
+                              {series.name}:{" "}
+                              {parsedValue !== undefined &&
+                              parsedValue !== null &&
+                              !isNaN(Number(parsedValue))
+                                ? Number(parsedValue).toFixed(2)
+                                : "0.00"}
+                            </span>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              })()
             ) : (
               /* Premium Minimalist Placeholder Card */
               <div className="w-full sm:min-w-[240px] min-h-[64px] flex flex-col justify-center items-center bg-gray-200/50 rounded-xl border border-dashed border-gray-200 p-3 transition-all duration-300">
