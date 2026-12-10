@@ -1,9 +1,9 @@
 {
   "files": {
     "main.css": "/static/css/main.17299f39.css",
-    "main.js": "/static/js/main.ee8afa97.js",
-    "static/js/517.8abfd0c8.chunk.js": "/static/js/517.8abfd0c8.chunk.js",
-    "static/js/991.e468b1f5.chunk.js": "/static/js/991.e468b1f5.chunk.js",
+    "main.js": "/static/js/main.bfb8ef22.js",
+    "static/js/517.0dde571b.chunk.js": "/static/js/517.0dde571b.chunk.js",
+    "static/js/422.a52bf264.chunk.js": "/static/js/422.a52bf264.chunk.js",
     "static/media/bg-blank.jpg": "/static/media/bg-blank.c1e599d24bd3b185d883.jpg",
     "static/media/alertsound.mp3": "/static/media/alertsound.642a259fa1a7cdabe88e.mp3",
     "static/media/Left-logo.png": "/static/media/Left-logo.03ced76b147c2a0fca92.png",
@@ -11,12 +11,12 @@
     "static/media/nodatafound.png": "/static/media/nodatafound.5b6e200975308a995757.png",
     "index.html": "/index.html",
     "main.17299f39.css.map": "/static/css/main.17299f39.css.map",
-    "main.ee8afa97.js.map": "/static/js/main.ee8afa97.js.map",
-    "517.8abfd0c8.chunk.js.map": "/static/js/517.8abfd0c8.chunk.js.map",
-    "991.e468b1f5.chunk.js.map": "/static/js/991.e468b1f5.chunk.js.map"
+    "main.bfb8ef22.js.map": "/static/js/main.bfb8ef22.js.map",
+    "517.0dde571b.chunk.js.map": "/static/js/517.0dde571b.chunk.js.map",
+    "422.a52bf264.chunk.js.map": "/static/js/422.a52bf264.chunk.js.map"
   },
   "entrypoints": [
     "static/css/main.17299f39.css",
-    "static/js/main.ee8afa97.js"
+    "static/js/main.bfb8ef22.js"
   ]
 }

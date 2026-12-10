@@ -8,7 +8,6 @@ import {
   TextField,
 } from "@mui/material";
 import Chart from "react-apexcharts";
-import ApexCharts from "apexcharts";
 import moment from "moment";
 import DewnloadReport from "../../DownloadReport/Downlaod";
 import hondaGif from "../../../../assets/img/hondagif.gif";
@@ -54,7 +53,7 @@ export default function Graph({
 }) {
   const user = useAuth((state) => state.user);
 
-  const [startDate, setStartDate] = useState(
+  const [startDate] = useState(
     moment(new Date()).format("YYYY-MM-DD"),
   );
   const [phasevalue, setPhaseValue] = useState(1);
@@ -329,31 +328,20 @@ export default function Graph({
           moment(`${item.date} ${item.time}`).format("HH:mm:ss"),
         );
 
-        if (isSilent && graphData.length > 0) {
-          setLabels(nextLabels);
-          setGraphData(sortedData);
-          ApexCharts.exec(
-            "realtime-telemetry-chart",
-            "updateSeries",
-            chartSeries,
-            true,
-          );
-        } else {
-          setLabels(nextLabels);
-          setGraphData(sortedData);
-        }
+        setLabels(nextLabels);
+        setGraphData(sortedData);
       } catch (error) {
         console.error("Error fetching graph data:", error);
       } finally {
         if (!isSilent) setLoading(false);
       }
     },
-    [device?._id, phasevalue, sensor, startDate, graphData.length, chartSeries],
+    [device?._id, phasevalue, sensor, startDate],
   );
 
   useEffect(() => {
     fetchdevidata(false);
-  }, [device?._id, phasevalue, sensor, startDate]);
+  }, [fetchdevidata]);
 
   useEffect(() => {
     intervalId.current = setInterval(() => {

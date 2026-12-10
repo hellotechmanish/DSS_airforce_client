@@ -12,7 +12,6 @@ import { GET } from "../../../lib/request";
 
 export default function Alarm() {
   const [alarm, setAlarm] = useState([]);
-  const [total, setTotal] = useState(0);
   const [searchTerm, setSearchTerm] = useState("");
 
 
@@ -30,7 +29,6 @@ export default function Alarm() {
       });
 
       setAlarm(response?.data?.data || []);
-      setTotal(response?.data?.lengthData || 0);
     } catch (error) {
       console.error(error);
     }
