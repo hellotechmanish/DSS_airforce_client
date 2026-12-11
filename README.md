@@ -1,5 +1,15 @@
 # Getting Started with Create React App
 
+## Check client dependencies
+
+From this directory, run:
+
+```sh
+node check-dependencies.js
+```
+
+The checker verifies Node.js/npm and the client packages declared in `package.json`, including the platform-specific required packages recorded in `package-lock.json`. It exits with a nonzero status if dependencies are missing or direct package versions do not match the lockfile. Run `npm ci` in this directory to restore the locked dependencies.
+
 This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
 
 ## Available Scripts
